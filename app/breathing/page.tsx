@@ -12,6 +12,7 @@ export default function Breathing() {
   >("Quando quiser...");
   // Whether the breathing animation is actively running.
   const [isRunning, setIsRunning] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   // Custom hook to track time spent on this page.
   useTimeTracker("breathing");
 
@@ -20,6 +21,16 @@ export default function Breathing() {
   const [holdInhale, setHoldInhale] = useState(4000);
   const [exhale, setExhale] = useState(6000);
   const [holdExhale, setHoldExhale] = useState(2000);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
 
   // requestAnimationFrame ID for smooth scaling animation.
   const animationRef = useRef<number>(0);
@@ -68,7 +79,7 @@ export default function Breathing() {
         currentPhase = "Segure";
       }
 
-      setScale(currentScale);
+      if (!prefersReducedMotion) setScale(currentScale);
       setPhase(currentPhase);
 
       animationRef.current = requestAnimationFrame(animate);
@@ -79,7 +90,7 @@ export default function Breathing() {
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [isRunning, inhale, holdInhale, exhale, holdExhale]);
+  }, [isRunning, inhale, holdInhale, exhale, holdExhale, prefersReducedMotion]);
 
   // Resets the animation state back to its initial idle condition.
   const reset = () => {
@@ -89,15 +100,22 @@ export default function Breathing() {
   };
 
   return (
-    <section className="flex flex-col justify-between py-12 px-4 h-screen">
+    <main
+      aria-labelledby="breathing-title"
+      className="flex flex-col justify-between py-12 px-4 h-screen"
+    >
+      <h1 id="breathing-title" className="sr-only">
+        Exercício de respiração
+      </h1>
       {/* Animated breathing circle centered vertically */}
       <div className="flex-1 flex items-center justify-center">
         <div
-          className="bg-linear-to-br from-cyan-400 to-blue-600 rounded-full shadow-2xl transition-all duration-100"
+          className="bg-linear-to-br from-cyan-400 to-blue-600 rounded-full shadow-2xl transition-all duration-100 motion-reduce:transition-none"
+          aria-hidden="true"
           style={{
             width: "300px",
             height: "300px",
-            transform: `scale(${scale})`,
+            transform: `scale(${prefersReducedMotion ? 0.85 : scale})`,
             boxShadow: `0 20px 40px rgba(0, 0, 0, 0.4)`,
           }}
         />
@@ -105,8 +123,11 @@ export default function Breathing() {
 
       {/* Phase instruction text with pulse effect during active use */}
       <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         className={`text-4xl font-light text-cyan-700 text-center mb-10 ${
-          isRunning && "animate-pulse"
+          isRunning && !prefersReducedMotion && "animate-pulse"
         }`}
       >
         {isRunning ? phase : "Quando quiser..."}
@@ -117,93 +138,123 @@ export default function Breathing() {
         <div className="grid md:grid-cols-4 grid-cols-2 gap-4 text-sm">
           {/* Duration sliders disabled while animation is running */}
           <div>
-            <label className="block text-gray-600">Inspire</label>
+            <label htmlFor="inhale-duration" className="block text-gray-600">
+              Inspire
+            </label>
             <input
+              id="inhale-duration"
               type="range"
               min="1000"
               max="15000"
               step="500"
-              defaultValue={inhale}
+              value={inhale}
+              aria-valuetext={`${(inhale / 1000).toFixed(1)} segundos`}
               onChange={(e) => setInhale(Number(e.target.value))}
-              className="w-full"
+              className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               disabled={isRunning}
             />
-            <span className="text-xs text-gray-500">
+            <output htmlFor="inhale-duration" className="text-xs text-gray-600">
               {(inhale / 1000).toFixed(1)}s
-            </span>
+            </output>
           </div>
           <div>
-            <label className="block text-gray-600">Segure</label>
+            <label
+              htmlFor="hold-inhale-duration"
+              className="block text-gray-600"
+            >
+              Segure após inspirar
+            </label>
             <input
+              id="hold-inhale-duration"
               type="range"
               min="0"
               max="15000"
               step="500"
-              defaultValue={holdInhale}
+              value={holdInhale}
+              aria-valuetext={`${(holdInhale / 1000).toFixed(1)} segundos`}
               onChange={(e) => setHoldInhale(Number(e.target.value))}
-              className="w-full"
+              className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               disabled={isRunning}
             />
-            <span className="text-xs text-gray-500">
+            <output
+              htmlFor="hold-inhale-duration"
+              className="text-xs text-gray-600"
+            >
               {(holdInhale / 1000).toFixed(1)}s
-            </span>
+            </output>
           </div>
           <div>
-            <label className="block text-gray-600">Expire</label>
+            <label htmlFor="exhale-duration" className="block text-gray-600">
+              Expire
+            </label>
             <input
+              id="exhale-duration"
               type="range"
               min="1000"
               max="15000"
               step="500"
-              defaultValue={exhale}
+              value={exhale}
+              aria-valuetext={`${(exhale / 1000).toFixed(1)} segundos`}
               onChange={(e) => setExhale(Number(e.target.value))}
-              className="w-full"
+              className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               disabled={isRunning}
             />
-            <span className="text-xs text-gray-500">
-              {(exhale / 1000).toFixed(1)}
-            </span>
+            <output htmlFor="exhale-duration" className="text-xs text-gray-600">
+              {(exhale / 1000).toFixed(1)}s
+            </output>
           </div>
           <div>
-            <label className="block text-gray-600">Segure</label>
+            <label
+              htmlFor="hold-exhale-duration"
+              className="block text-gray-600"
+            >
+              Segure após expirar
+            </label>
             <input
+              id="hold-exhale-duration"
               type="range"
               min="0"
               max="15000"
               step="500"
-              defaultValue={holdExhale}
+              value={holdExhale}
+              aria-valuetext={`${(holdExhale / 1000).toFixed(1)} segundos`}
               onChange={(e) => setHoldExhale(Number(e.target.value))}
-              className="w-full"
+              className="w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               disabled={isRunning}
             />
-            <span className="text-xs text-gray-500">
+            <output
+              htmlFor="hold-exhale-duration"
+              className="text-xs text-gray-600"
+            >
               {(holdExhale / 1000).toFixed(1)}s
-            </span>
+            </output>
           </div>
         </div>
 
         {/* Start/Pause toggle and Reset button */}
         <div className="flex gap-3 justify-center duration-300">
           <button
+            type="button"
             onClick={() => setIsRunning(!isRunning)}
-            className={`px-6 py-2 text-white rounded-full transition ${
+            className={`px-6 py-2 text-white rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
               isRunning
-                ? "bg-red-500 hover:bg-red-600"
-                : "bg-green-500 hover:bg-green-600"
+                ? "bg-red-700 hover:bg-red-800"
+                : "bg-green-700 hover:bg-green-800"
             }`}
           >
-            {isRunning ? "Pausar" : "Iniciar"}
+            {isRunning ? "Pausar respiração" : "Iniciar respiração"}
           </button>
           {!isRunning && (
             <button
+              type="button"
               onClick={reset}
-              className="text-white px-6 py-2 rounded-full bg-gray-500 hover:bg-gray-600 transition"
+              className="text-white px-6 py-2 rounded-full bg-gray-600 hover:bg-gray-700 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
-              Reiniciar
+              Reiniciar exercício
             </button>
           )}
         </div>
       </div>
-    </section>
+    </main>
   );
 }
