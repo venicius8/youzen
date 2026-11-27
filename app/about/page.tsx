@@ -34,7 +34,7 @@ export default function About() {
       <Title>Sobre YouZen</Title>
 
       {/* Section explaining the app's core value proposition */}
-      <Subtitle id="what-is-youtzen">O que é YouZen?</Subtitle>
+      <Subtitle id="what-is-youzen">O que é YouZen?</Subtitle>
 
       <Paragraph>
         YouZen é a plataforma perfeita para quem deseja desacelerar a mente,
@@ -62,7 +62,7 @@ export default function About() {
       </Paragraph>
 
       {/* Section sharing the personal motivation behind the app */}
-      <Subtitle id="why-youtzen">Por que esse app foi criado?</Subtitle>
+      <Subtitle id="why-youzen">Por que esse app foi criado?</Subtitle>
 
       <Paragraph>
         Porque eu (Venícius) já passei por dias em que acordava cansado,
