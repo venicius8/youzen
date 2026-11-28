@@ -1,13 +1,12 @@
 # YouZen
 
-Um aplicativo de bem-estar e meditação criado com Next.js.
-Explore práticas guiadas de respiração, paisagens sonoras relaxantes, citações inspiradoras, um diário de gratidão e muito mais — tudo o que você precisa para encontrar equilíbrio e paz no seu dia a dia.
+**YouZen** é uma plataforma de bem-estar e mindfulness construída com Next.js, focada em ajudar os usuários a encontrarem equilíbrio e paz interior através de práticas guiadas.
 
 ## 🚀 Demo
 
 [Acesse a demo ao vivo](https://youzen.vercel.app)
 
-## ✨ Principais Funcionalidades
+## ✨ Funcionalidades
 
 - 💬 **Phrases** – Leitura de frase positivas e motivacionais
 - 🫁 **Breathing** – Exercícios de respiração guiada por um círculo
@@ -16,6 +15,7 @@ Explore práticas guiadas de respiração, paisagens sonoras relaxantes, citaç�
 - 👤 **Perfil do Usuário** – Estatítica do usuário e tempo de tela do usuário
 - 📱 **Design Responsivo** – Perfeito para desktop e mobile
 - 🔍 **Explorar Técnicas** – Descubra novas práticas de mindfulness
+  (... muito mais)
 
 ## 🛠️ Tecnologias
 
@@ -35,37 +35,43 @@ Explore práticas guiadas de respiração, paisagens sonoras relaxantes, citaç�
 
 ## 🚀 Começando Localmente
 
-Certifique-se de ter **Node.js ≥ 18** instalado.
+Pré-requisitos: Node.js ≥ 18
 
 ```bash
+# Clone o repositório
 git clone https://github.com/venicius8/youzen.git
+
+# Entre na pasta
 cd youzen
+
+# Instale as dependências
 npm install
+
+# Inicie o servidor de desenvolvimento
 npm run dev
 ```
 
-📦 Scripts Úteis
+Acesse a aplicação em http://localhost:3000.
 
-| Script        | Descrição                            |
-| ------------- | ------------------------------------ |
-| npm run dev   | Inicia o servidor de desenvolvimento |
-| npm run build | Gera build de produção               |
-| npm run start | Inicia em modo produção              |
-| npm run lint  | Verifica código com ESLint           |
+## 🐳 Docker
 
-🏗️ Estrutura do Projeto
+A aplicação é totalmente containerizada utilizando Docker Compose com práticas de segurança avançadas:
 
+- **Multi-stage Build:** Otimiza o tamanho da imagem de produção.
+- **Non-Root User:** Roda a aplicação com privilégios mínimos de usuário.
+- **Read-Only Filesystem:** Previne escritas indevidas no sistema de arquivos.
+
+### Como rodar com Docker
+
+```bash
+# Construir e iniciar o container
+docker compose up --build
+
+# Ou em modo detached (segundo plano)
+docker compose up -d
 ```
-app/
-├── components/          # Componentes reutilizáveis (Header, UI, etc.)
-├── ... funcionalidades  # Várias pastas do projeto (Breathing, Phrases, etc.)
-├── explore/             # Exploração de técnicas
-├── profile/             # Perfil e resumo do usuário
-├── about/               # Sobre o projeto
-├── page.tsx             # Página inicial do app
-public/                  # Imagens e assets estáticos
-utils/                   # Utilitários (timeTracker, dados)
-```
+
+Acesse a aplicação em http://localhost:3000.
 
 ## 📬 Contato & Issues
 
