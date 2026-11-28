@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import DesktopNav from "./Header/DesktopNav";
 import MobileSidebar from "./Header/MobileSidebar";
-import { useWindowWidth } from "./useWindowWidth";
+import { useWindowWidth } from "../hooks/useWindowWidth";
 
 export default function Header() {
   // Tracks whether the page has been scrolled past 40px to change header style.
