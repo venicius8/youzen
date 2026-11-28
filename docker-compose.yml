@@ -1,0 +1,20 @@
+services:
+  youzen:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: youzen:latest
+    container_name: youzen
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+      - /app/.next/cache:noexec,nosuid,size=100m
