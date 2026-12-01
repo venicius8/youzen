@@ -41,6 +41,10 @@ export default function Explore() {
     (a, b) => b[1] - a[1],
   );
 
+  const navigateToFeature = (nick: string) => {
+    window.location.href = `/${nick}`;
+  };
+
   return (
     <section>
       {/* Today's Spotlight section */}
@@ -54,7 +58,13 @@ export default function Explore() {
               role="img"
               className="w-2/3 aspect-square bg-white max-w-130 rounded-3xl bg-cover border cursor-pointer"
               style={{ backgroundImage: `url(${highlight.imageURL})` }}
-              onClick={() => (window.location.href = `/${highlight.nick}`)}
+              onClick={() => navigateToFeature(highlight.nick)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigateToFeature(highlight.nick);
+                }
+              }}
             ></div>
             <span className="text-3xl">{highlight.featureName}</span>
           </>

@@ -22,6 +22,8 @@ export default function Gratitude() {
   const [isEntryInfoVisible, setIsEntryInfoVisible] = useState(false);
   // Custom hook to track time spent on this page.
   useTimeTracker("gratitude");
+  // Ref to the dialog element for focus trapping
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Load saved entries from localStorage on mount.
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function Gratitude() {
       date: new Date().toISOString(),
     };
 
-    inputRef.current!.value = "";
+    if (inputRef.current) inputRef.current.value = "";
     setEntries([...entries, newEntry]);
   };
 
@@ -77,6 +79,43 @@ export default function Gratitude() {
   const convertDate = (date: string) => new Date(date).toLocaleDateString();
   const convertTime = (date: string) => new Date(date).toLocaleTimeString();
 
+  // Trap focus inside dialog
+  useEffect(() => {
+    if (!isEntryInfoVisible || !dialogRef.current) return;
+
+    const dialog = dialogRef.current;
+    const focusableElements = dialog.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+
+    setTimeout(() => firstFocusable?.focus(), 100);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        if (e.shiftKey) {
+          if (document.activeElement === firstFocusable) {
+            e.preventDefault();
+            lastFocusable.focus();
+          }
+        } else {
+          if (document.activeElement === lastFocusable) {
+            e.preventDefault();
+            firstFocusable.focus();
+          }
+        }
+      }
+      if (e.key === "Escape") {
+        setIsEntryInfoVisible(false);
+        setCurrentEntry(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isEntryInfoVisible]);
+
   return (
     <section className="my-20 flex flex-col items-center">
       {/* Header section with input field and add button. */}
@@ -95,6 +134,7 @@ export default function Gratitude() {
           <button
             className="h-full aspect-square bg-blue-500 text-white rounded-2xl text-3xl font-bold hover:bg-blue-600 duration-300 cursor-pointer"
             onClick={() => addEntry()}
+            aria-label="Adicionar agradecimento"
           >
             +
           </button>
@@ -125,6 +165,7 @@ export default function Gratitude() {
                 <button
                   className="h-10 aspect-square bg-blue-500 hover:bg-blue-600 cursor-pointer duration-300 rounded-sm text-3xl font-bold text-white"
                   onClick={() => handleEntryInfo(entry)}
+                  aria-label={`Ver informações do agradecimento: ${entry.quote}`}
                 >
                   i
                 </button>
@@ -138,8 +179,11 @@ export default function Gratitude() {
       {isEntryInfoVisible && (
         <>
           <dialog
+            ref={dialogRef}
             open
-            className="w-4/5 max-w-200 min-h-96 bg-white fixed left-1/2 top-1/2 -translate-1/2 p-6 rounded-xl z-110 flex flex-col justify-between"
+            aria-modal="true"
+            aria-label={`Informações sobre: ${currentEntry?.quote}`}
+            className="w-4/5 max-w-200 min-h-96 bg-white fixed left-1/2 top-1/2 -translate-1/2 p-6 rounded-xl z-110 flex flex-col justify-between focus:outline-none focus:ring-4 focus:ring-blue-500"
           >
             <h1 className="text-3xl text-center font-bold">
               Informações adicionais
@@ -154,7 +198,10 @@ export default function Gratitude() {
             <div className="flex flex-row gap-4 mt-6">
               <button
                 className="h-15 w-full bg-blue-500 hover:bg-blue-600 cursor-pointer duration-300 rounded-sm text-xl font-bold text-white"
-                onClick={() => setIsEntryInfoVisible(false)}
+                onClick={() => {
+                  setIsEntryInfoVisible(false);
+                  setCurrentEntry(null);
+                }}
               >
                 Voltar
               </button>
