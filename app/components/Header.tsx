@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import DesktopNav from "./Header/DesktopNav";
 import MobileSidebar from "./Header/MobileSidebar";
 import { useWindowWidth } from "../hooks/useWindowWidth";
@@ -13,6 +13,7 @@ export default function Header() {
   const [menu, setMenu] = useState(false);
   // Current viewport width to handle responsive state changes.
   const width = useWindowWidth();
+  const sidebarRef = useRef<HTMLElement>(null);
 
   // Close mobile menu automatically when switching to desktop view.
   useEffect(() => {
@@ -27,10 +28,48 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Trap focus inside sidebar when open
+  useEffect(() => {
+    if (!menu) return;
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+
+    const focusableElements = sidebar.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        if (e.shiftKey) {
+          if (document.activeElement === firstFocusable) {
+            e.preventDefault();
+            lastFocusable.focus();
+          }
+        } else {
+          if (document.activeElement === lastFocusable) {
+            e.preventDefault();
+            firstFocusable.focus();
+          }
+        }
+      }
+      if (e.key === "Escape") {
+        setMenu(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    setTimeout(() => firstFocusable?.focus(), 100);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menu]);
+
   return (
     <>
       {/* Fixed header: transparent on top, solid blue when scrolled */}
       <header
+        aria-label="Navegação principal"
         className={`flex justify-between items-center top-0 w-full h-16 z-100 shadow-2xl fixed px-10 duration-300 ${
           scrolled
             ? "bg-blue-100 text-black"
@@ -43,17 +82,17 @@ export default function Header() {
             YouZen
           </Link>
         </div>
-        {/* Navigation area */}
-        <nav>
-          {/* Desktop navigation links */}
+        <nav aria-label="Navegação principal">
           <DesktopNav />
 
           {/* Hamburger button: visible only on mobile */}
           <button
             onClick={() => setMenu(!menu)}
+            aria-label={menu ? "Fechar menu" : "Abrir menu de navegação"}
+            aria-expanded={menu}
             className="text-6xl cursor-pointer hover:scale-110 duration-300 block md:hidden"
           >
-            ≡
+            {menu ? "×" : "≡"}
           </button>
         </nav>
       </header>
