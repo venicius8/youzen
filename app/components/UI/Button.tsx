@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ReactNode } from "react";
 
 // Color configuration mapping button types to Tailwind background and hover classes.
@@ -26,9 +25,16 @@ export default function Button({
   // Base classes for button styling, sizing, and transition effects.
   const classes = `${bg} ${hoverBg} p-4 m-4 rounded-2xl w-2/3 max-w-2xl text-white font-bold text-xl cursor-pointer transition`;
 
-  // Render the button element with the combined classes.
-  const btn = <button className={classes}>{children}</button>;
+  const handleClick = () => {
+    if (url) {
+      window.location.href = url;
+    }
+  };
 
   // If a URL is provided, wrap the button in a Next.js Link; otherwise, render the button directly.
-  return url ? <Link href={url}>{btn}</Link> : <>{btn}</>;
+  return (
+    <button className={classes} onClick={handleClick} type="button">
+      {children}
+    </button>
+  );
 }
