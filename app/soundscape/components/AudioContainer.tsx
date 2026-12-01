@@ -12,6 +12,7 @@ export default function AudioContainer({
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [volume, setVolume] = useState(0.6);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Initialize audio element with looping enabled
   useEffect(() => {
@@ -43,20 +44,34 @@ export default function AudioContainer({
     setIsPlaying(!isPlaying);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleAudio();
+    }
+  };
+
   return (
     <div
-      className={`w-3/4 max-w-3xl h-20 bg-linear-to-br rounded-full my-6 flex items-center justify-between px-6 cursor-pointer ${
+      role="button"
+      tabIndex={0}
+      aria-label={`${isPlaying ? "Parar" : "Reproduzir"} ${label}`}
+      aria-pressed={isPlaying}
+      className={`w-3/4 max-w-3xl h-20 bg-linear-to-br rounded-full my-6 flex items-center justify-between px-6 cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-500 ${
         isPlaying ? "from-cyan-400 to-blue-600" : "from-gray-400 to-gray-600"
       }`}
       style={{ boxShadow: "-2px 5px 10px rgba(0, 0, 0, 0.5)" }}
       onClick={toggleAudio}
+      onKeyDown={handleKeyDown}
     >
       <span className="text-white text-4xl">{label}</span>
       {isPlaying && (
         <input
+          ref={inputRef}
           className="w-1/2 max-w-80 "
           type="range"
-          id="volume"
+          aria-label={`Volume: ${label}`}
+          id={`volume-${label}`}
           min={0}
           max={1}
           step={0.01}
